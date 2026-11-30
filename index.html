@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Italian Municipalities 1921–1950</title>
+  <meta name="description" content="Pre-war census covariates for Italian municipalities, harmonized to 1921, 1927, 1929 or 1950 boundaries.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./crosswalk_view.css">
+  <link rel="stylesheet" href="./monograph.css">
+  <script>
+    /* apply the saved theme before first paint */
+    try { var t = localStorage.getItem('atlas-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" id="skipLink">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <button type="button" class="btn btn-icon" id="btnRail" aria-controls="monoRail" aria-expanded="false" aria-label="Show chapter rail">☰</button>
+      <a class="brand" href="#/" id="brandLink">
+        <span class="brand-title">Italian Municipalities</span>
+        <span class="brand-sub">1921 – 1950</span>
+      </a>
+      <div class="search" role="search">
+        <input id="globalSearch" type="search" placeholder="Find a municipality, province or region" autocomplete="off" spellcheck="false" aria-label="Search municipalities, provinces and regions" aria-controls="searchResults" aria-autocomplete="list">
+        <kbd aria-hidden="true">/</kbd>
+        <div id="searchResults" class="search-results" role="listbox" hidden></div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" id="btnCrosswalk" href="#/crosswalk">Cross-walk</a>
+        <button type="button" class="btn" id="btnIstat" aria-haspopup="dialog">ISTAT Sources</button>
+        <button type="button" class="btn" id="btnDownload" aria-haspopup="dialog">⤓ Download</button>
+        <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Toggle light or dark theme" title="Light / dark">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mono-shell">
+  <nav id="monoRail" aria-label="Monograph chapters"></nav>
+  <div class="mono-main">
+
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript><p class="empty">This atlas needs JavaScript to display the data.</p></noscript>
+  </main>
+  <section id="crosswalkRoot" class="wrap" tabindex="-1" hidden></section>
+
+  <section id="monoRoot" class="wrap mono-wrap" tabindex="-1" hidden></section>
+
+  <footer class="wrap foot" id="foot"></footer>
+  </div>
+  </div>
+  <div id="monoBackdrop" hidden></div>
+
+  <div class="overlay" id="downloadOverlay" hidden>
+    <div class="modal modal-dl" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+      <div class="modal-head">
+        <h2 id="dlTitle">Download</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="dlBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="istatOverlay" hidden>
+    <div class="modal modal-dl" role="dialog" aria-modal="true" aria-labelledby="istatTitle">
+      <div class="modal-head">
+        <h2 id="istatTitle">Official primary sources &amp; live ISTAT verification</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="istatBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pdfOverlay" hidden>
+    <div class="modal modal-pdf" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+      <div class="modal-head">
+        <div class="modal-titles">
+          <h2 id="pdfTitle">Cropped scan</h2>
+          <p id="pdfSub" class="muted"></p>
+        </div>
+        <div class="modal-actions">
+          <a class="btn" id="pdfNewTab" target="_blank" rel="noopener">↗ New Tab</a>
+          <a class="btn" id="pdfDownload" download>⤓ Download Cropped PDF</a>
+          <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="pdf-split" id="pdfSplit">
+        <div class="pdf-frame" id="pdfFrame"></div>
+        <aside class="pdf-side" id="pdfSide"></aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="monoTip" role="tooltip" hidden></div>
+
+  <script src="./data/datasets_embed.js"></script>
+  <script src="./data/app_data.js"></script>
+  <script src="./data/monograph_data.js"></script>
+  <script src="./monograph.js"></script>
+  <script src="./app.js"></script>
+  <script src="./crosswalk_view.js"></script>
+</body>
+</html>
