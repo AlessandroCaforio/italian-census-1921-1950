@@ -1,6 +1,6 @@
-/* Editorial monograph shell: chapter rail, Chapter I (Overview) and Chapter IV (Methodology).
+/* Editorial monograph shell: chapter rail, Chapter I (Overview), Chapter IV (Methodology) and Chapter V (OCR Pipeline).
  * Reads window.MONOGRAPH_DATA (data/monograph_data.js) and window.APP_DATA. Every MONOGRAPH_DATA key is optional.
- * Loaded before app.js, whose router calls window.renderMonographRoute for chapters I and IV. */
+ * Loaded before app.js, whose router calls window.renderMonographRoute for chapters I, IV and V. */
 (function () {
 'use strict';
 
@@ -158,13 +158,19 @@ var CHAPTERS = [
     ['Provincial Sankey (Macro)', '#/crosswalk', 'macro'], ['Municipal Vectors (Micro)', '#/crosswalk/micro', 'micro']] },
   { id: 'methodology', num: 'IV', title: 'Methodology & Codebook', href: '#/methodology', subs: [
     ['1. Census Streams & OCR', '#/methodology/streams', 'streams'], ['2. SITUAS Lineage Algebra', '#/methodology/algebra', 'algebra'],
-    ['3. Double-Entry Validation', '#/methodology/validation', 'validation'], ['4. Variable Codebook', '#/methodology/codebook', 'codebook']] }
+    ['3. Double-Entry Validation', '#/methodology/validation', 'validation'], ['4. Variable Codebook', '#/methodology/codebook', 'codebook']] },
+  { id: 'pipeline', num: 'V', title: 'OCR Pipeline', href: '#/pipeline', subs: [
+    ['1. Pipeline at a Glance', '#/pipeline/flow', 'flow'], ['2. Source Scans', '#/pipeline/scans', 'scans'],
+    ['3. Cropping & Cleaning', '#/pipeline/cropping', 'cropping'], ['4. OCR Engines & Checks', '#/pipeline/engines', 'engines'],
+    ['5. Corrections after OCR', '#/pipeline/corrections', 'corrections'], ['6. Archive & Reproducibility', '#/pipeline/archive', 'archive']] }
 ];
+/* chapters rendered by this file into #monoRoot */
+var READING = { overview: 'Overview', methodology: 'Methodology & Codebook', pipeline: 'OCR Pipeline' };
 
 function routeInfo(hash) {
   var h = String(hash || ''), m;
   if (h === '' || h === '#' || h === '#/') return { chapter: 'overview', anchor: '' };
-  if ((m = /^#\/(overview|methodology)(?:\/([^/?]*))?/.exec(h))) return { chapter: m[1], anchor: m[2] || '' };
+  if ((m = /^#\/(overview|methodology|pipeline)(?:\/([^/?]*))?/.exec(h))) return { chapter: m[1], anchor: m[2] || '' };
   if (h.indexOf('#/crosswalk') === 0) return { chapter: 'crosswalk', anchor: '', sub: /^#\/crosswalk\/(micro|flow)/.test(h) ? 'micro' : 'macro' };
   m = /^#\/(?:atlas\/)?y\/(\d{4})/.exec(h);
   return { chapter: 'atlas', anchor: '', sub: m && YEARS.indexOf(Number(m[1])) >= 0 ? Number(m[1]) : 1950 };
@@ -453,15 +459,15 @@ function streamsSection() {
     var rows = [
       ['1921 Population', 'Tavola XX, “nei singoli Comuni”', (a.pdfs || '—') + ' regional volumes', archive(a, 'table pages'), '9-divider lattice fit; row algebra M + F = MF and literate + illiterate = population over 6' + check(a.row_math_ok_pct, 'of extracted rows pass the row check') + check(a.circ_sum_ok_pct, 'pass the circondario subtotal check')],
       ['1927 Industry &amp; Commerce', 'Vol. I, “Comuni del Regno”', (b.pdfs || '—') + ' provincial stitched spreads', archive(b, 'pages'), 'Deskew and pixel alignment at <code>y_body_top</code>, so pages A, B and D line up row for row' + check(b.es_math_ok_pct, 'of extracted rows satisfy industry + commerce = total establishments')],
-      ['1929 Catasto Agrario', 'Tav. II &amp; III, Quadro I', (c.pdfs || '—') + ' available provincial fascicoli', archive(c, 'page strips'), 'Top-of-page strips, CCITT Group 4 lossless; two templates' + check(c.box4_math_ok_pct, 'of extracted rows pass the farm-count (box 4) check')]
+      ['1929 Catasto Agrario', 'Tav. II &amp; III, Quadro I', (c.pdfs || '—') + ' available provincial fascicoli', archive(c, 'page strips'), 'Top-of-page strips of <em>Quadro I</em>; two templates' + check(c.box4_math_ok_pct, 'of extracted rows pass the farm-count (box 4) check')]
     ];
     return '<div class="mono-tablewrap"><table class="mono-table mono-streams"><thead><tr><th scope="col">Stream</th><th scope="col">Table</th><th scope="col">Volumes</th><th scope="col">Cropped archive</th><th scope="col">Extraction and checks</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr>' + r.map(function (v, i) { return i ? '<td>' + v + '</td>' : '<th scope="row">' + v + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function tmplCount(f, r) { return num(c[f]) === null ? '' : ' <small>' + NF.format(c[f]) + ' fascicoli · ' + NF.format(c[r]) + ' extracted rows</small>'; }
   return section('streams', 'Section 1', 'Primary Archival Sources & Targeted Sub-Page OCR',
-    row('<p>Three census streams were read with optical character recognition applied to the relevant table or strip only. The ' + (P.n ? NF.format(P.n) + ' ' : '') + 'cropped PDFs keep the evidence for each value close to the number.</p>',
-      note((P.pages ? NF.format(P.pages) + ' cropped pages in all. ' : '') + 'Pass rates describe the raw extraction, before cross-walk and reconciliation.', 'Archive.')) + table() +
+    row('<p>Three census streams were read with optical character recognition applied to the relevant table or strip only. The ' + (P.n ? NF.format(P.n) + ' ' : '') + 'cropped PDFs keep the evidence for each value close to the number. How the pages were selected, cropped, read and corrected is set out in <a href="#/pipeline">Chapter V</a>.</p>',
+      note((P.pages ? NF.format(P.pages) + ' cropped pages in all. ' : '') + 'Pass rates describe the raw files before the cross-walk. They include rows fixed after OCR, whose check flag the fix sets (<a href="#/pipeline/corrections">Chapter V, Section 5</a>).', 'Archive.')) + table() +
     row('<h3>1921 Population</h3><p>Column boundaries are fitted as a lattice of nine vertical dividers. Each row is then checked against the table’s own algebra: males plus females equals the total, and literates plus illiterates equals the population over six.</p>',
       note('An identity check catches many misread digits, but not compensating errors or a row matched to the wrong municipality.', 'Limit.')) +
     row('<h3>1927 Industry &amp; Commerce</h3><p>Each municipality’s row runs across several pages. The pages are deskewed and aligned at the top of the table body, giving one strip of <code>[Comune (p. A) | Totale Industria (p. B) | Totale Commercio &amp; Complesso (p. D)]</code>.</p>') +
@@ -541,7 +547,162 @@ function codebookSection() {
 function methodologyHTML() {
   return '<header class="mono-mast">' + row('<p class="mono-rubric">Chapter IV · Academic Appendix</p><h1>Methodology, Codebook &amp; QA Validation</h1><p class="mono-lead">How the three census streams were read, how their values are carried across boundary changes, how far they agree with independent entry, and what every published column means.</p>') + '</header>' +
     streamsSection() + algebraSection() + validationSection() + codebookSection() +
-    '<footer class="mono-next"><a href="#/overview">← Back to I · Overview</a><a href="#/atlas">Open II · Municipal Atlas →</a></footer>';
+    '<footer class="mono-next"><a href="#/overview">← Back to I · Overview</a><a href="#/pipeline">Continue to V · OCR Pipeline →</a></footer>';
+}
+
+/* ═════════════ Chapter V ═════════════ */
+var PIPE = M.pipeline || {};
+var CENSUS_KEYS = [['pop1921', '1921 Population'], ['ind1927', '1927 Industry &amp; Commerce'], ['agr1929', '1929 Catasto Agrario']];
+function frac(v) { return num(v) === null ? '—' : Number(v).toFixed(2); }
+function pipeStream(k) { return (PIPE.streams || {})[k] || {}; }
+function pipeTotal(field) {
+  var t = 0, seen = false;
+  CENSUS_KEYS.forEach(function (c) { var v = num(pipeStream(c[0])[field]); if (v !== null) { t += v; seen = true; } });
+  return seen ? t : null;
+}
+/* one scan plate: the image opens at full size in a new tab */
+function plate(key, letter, caption, alt) {
+  var f = (PIPE.figures || {})[key];
+  if (!f) return '';
+  return '<figure class="mono-plate"><a href="' + esc(encodeURI(f.path)) + '" target="_blank" rel="noopener" title="Open at full size">' +
+    '<img src="' + esc(encodeURI(f.path)) + '" width="' + num(f.w) + '" height="' + num(f.h) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async"></a>' +
+    '<figcaption><b>' + letter + '</b> ' + caption + '</figcaption></figure>';
+}
+function plates(pages, details) {
+  var p = pages.join(''), d = details.join('');
+  return p || d ? '<div class="mono-plates' + (pages.length > 1 ? ' is-pair' : '') + '"><div class="mono-plates-pages">' + p + '</div><div class="mono-plates-details">' + d + '</div></div>' : missing('This example figure');
+}
+var FLOW = [
+  ['Source scan', 'Volumes from the ISTAT Historical Digital Library: PDFs of 1-bit page images, most with a text layer from an earlier OCR.'],
+  ['Page selection', 'Only pages holding the target table: fixed page ranges (1921), the volume’s own index (1927), automatic detection of <em>Quadro I</em> pages (1929).'],
+  ['Rendering', 'Each selected page rendered to greyscale, at 300 dpi (350 dpi for 1927).'],
+  ['Geometry &amp; crop', 'Deskew, a column lattice fitted to the printed rules, and a crop to the table body or to a strip.'],
+  ['Cleaning', 'Printed table rules whitened so that they are not read as the digits 1 or 7.'],
+  ['OCR', 'Apple Vision on every crop. The PDF’s own text layer is kept as a second, independent reading.'],
+  ['Parsing', 'Text boxes assigned to rows and columns; common confusions (l → 1, U → 0) and Italian thousand separators normalised.'],
+  ['Checks', 'Each row tested against the table’s own arithmetic, and subtotals against printed totals.'],
+  ['Roster matching', 'Each row matched to one municipality of the official ISTAT roster for its census date.'],
+  ['Corrections', 'Rows that fail a check are read again: by rule, from contact sheets, or with AI coding agents (Section 5).'],
+  ['Raw CSV', 'One file per census in <code>data_raw/</code>, which the cross-walk of Chapter IV then harmonizes.']
+];
+function flowSection() {
+  var pages = pipeTotal('pages'), images = pipeTotal('ocr_images'), C = PIPE.corrections || {};
+  function metric(value, label, detail) { return '<div class="mono-metric"><dt>' + esc(label) + '</dt><dd class="mono-metric-v">' + value + '</dd><dd class="mono-metric-d">' + detail + '</dd></div>'; }
+  return section('flow', 'Section 1', 'The Pipeline at a Glance',
+    row('<p>All three censuses pass through the same eleven stages. The stages differ in their parameters, which Sections 2 to 4 give for each census, but not in their order.</p>',
+      note('Stages 1 to 9 run locally; no page was sent to an online OCR service. The AI agents in stage 10 are online services and did see crops of the pages.', 'Where.')) +
+    '<ol class="mono-flow">' + FLOW.map(function (s, i) { return '<li><b><span>' + (i + 1) + '</span>' + s[0] + '</b><p>' + s[1] + '</p></li>'; }).join('') + '</ol>' +
+    '<dl class="mono-metrics">' +
+    metric(pages === null ? '—' : NF.format(pages), 'Pages rendered', CENSUS_KEYS.map(function (c) { return fmt(pipeStream(c[0]).pages) + ' · ' + c[0].slice(-4); }).join('<br>')) +
+    metric(images === null ? '—' : NF.format(images), 'Images read by Vision', 'Crops, bands and strips in the first pass, before any re-read') +
+    metric('Apple <small>Vision</small>', 'OCR engine', 'On-device text recognition in macOS, called from a short Swift tool') +
+    metric(fmt(C.ai_rows_total), 'Rows changed with AI agents', 'Across the three raw files. See <a href="#/pipeline/corrections">Section 5</a>') + '</dl>');
+}
+function scansSection() {
+  function dpi(s) { return s && num(s.dpi_min) !== null ? (s.dpi_min === s.dpi_max ? NF.format(s.dpi_min) : NF.format(s.dpi_min) + '–' + NF.format(s.dpi_max) + ' <small>median ' + NF.format(s.dpi_median) + '</small>') + ' dpi' : '—'; }
+  var body = CENSUS_KEYS.map(function (c) {
+    var s = pipeStream(c[0]), sc = s.scan || {};
+    return '<tr><th scope="row">' + c[1] + '</th><td class="r">' + fmt(sc.files) + '</td><td>' + dpi(sc) + '</td><td>' + esc((sc.text_layer || []).join('; ') || '—') +
+      (num(sc.text_on_sample) !== null ? '<small>text found on ' + sc.text_on_sample + ' of ' + sc.files + ' sampled pages</small>' : '') + '</td><td class="r">' + fmt(s.pages) + '</td><td class="r">' + fmt(s.ocr_images) + '</td></tr>';
+  }).join('');
+  return section('scans', 'Section 2', 'Source Scans as Received',
+    row('<p>The volumes were downloaded as PDFs from the ISTAT Historical Digital Library. Each page is a bilevel (1-bit, black and white) image. Most files also carry a hidden text layer produced by an earlier OCR run. That layer was not trusted as the answer, but it is used as a second reading (Section 4).</p>',
+      note('Resolution and text layer were measured on the middle page of every file used. 1929 fascicoli were scanned at different resolutions, so small print is coarser in some provinces than in others.', 'Measured.') +
+      note('Volume I of the 1927 census also exists as a straightened copy of its last part. It is a 216 dpi JPEG, so the 600 dpi original was used instead.', '1927.')) +
+    '<div class="mono-tablewrap"><table class="mono-table mono-pipe"><thead><tr><th scope="col">Census</th><th scope="col" class="r">Files</th><th scope="col">Scan resolution</th><th scope="col">Existing text layer</th><th scope="col" class="r">Pages rendered</th><th scope="col" class="r">Images read by Vision</th></tr></thead><tbody>' +
+    body + '</tbody></table></div>' +
+    row('<p>Bilevel scans have already lost the grey levels of the paper, so a faint or broken digit cannot be recovered by changing a threshold. Where a digit is unreadable, the row fails its check and goes to the corrections of Section 5.</p>'));
+}
+function croppingSection() {
+  var a = pipeStream('pop1921'), b = pipeStream('ind1927'), c = pipeStream('agr1929');
+  var strip = (c.strip || [0.02, 0.19]).map(frac);
+  return section('cropping', 'Section 3', 'Page Selection, Cropping & Cleaning',
+    row('<p>OCR was never run on whole pages. Each page was first reduced to the part of the table that holds the target figures, and the printed rules were removed, because Vision tends to read a vertical rule next to a number as an extra 1 and to drop bold numbers boxed by rules.</p>') +
+    row('<h3>1921 Population · Tavola XX</h3><p>The pages of <em>Tavola XX</em> (“nei singoli Comuni”) were taken from fixed page ranges in each regional volume and rendered at ' + fmt(a.dpi) + ' dpi. Horizontal and vertical rules were found by run-length search on a binarised copy. The nine column dividers were then fitted as a lattice: one x position for each 200-pixel band of height, so the fit follows a page that is not quite flat, with interpolation where a divider is broken. The rules were whitened, and the table was cut into one full crop, overlapping bands 480 pixels tall every 340 pixels, and a staggered set of numeric-only bands.</p>',
+      note('Overlapping bands mean every row is read at least twice, once near the middle of a band, where recognition is most reliable.', 'Why bands.')) +
+    '<figure class="mono-fig"><figcaption><span class="mono-figno">Figure V.1</span><h3>From page to OCR input, 1921</h3><p>Piemonte volume, p. 391 of the PDF (printed p. 349).</p></figcaption>' +
+    plates([plate('pop1921_page', 'a', 'Fitted dividers (red), table crop and one band (blue).', 'Tavola XX page with nine fitted column dividers drawn in red and the table crop and one overlapping band outlined in blue')],
+      [plate('pop1921_band_raw', 'b', 'The band as rendered.', 'A band of the 1921 table as rendered, with printed column rules'),
+       plate('pop1921_band_ocr', 'c', 'The same band as passed to Vision, rules whitened.', 'The same band with the column rules removed')]) + '</figure>' +
+    row('<h3>1927 Industry &amp; Commerce · Volume I</h3><p>The volume’s index gives the first page of each of the 92 provinces. A municipality’s row runs across four facing pages: names (page A), industry by class (page B), names again (page C) and commerce with the grand total (page D). Each page was rendered at ' + fmt(b.dpi) + ' dpi and deskewed by its measured angle. The columns were located by fitting the printed rule pattern of the volume, measured once: ' + fmt(b.comb_b) + ' rules on B pages and ' + fmt(b.comb_d) + ' on D pages, with scan-edge shadows in the margins rejected. Only the columns needed were cut out: order number and name, the industry totals, and the commerce and grand totals.</p>',
+      note('Fitting the whole rule pattern, rather than each rule, keeps the columns right when one rule is faint or a scan edge looks like a rule.', 'Why a fixed pattern.')) +
+    '<figure class="mono-fig"><figcaption><span class="mono-figno">Figure V.2</span><h3>From four pages to one strip, 1927</h3><p>Province of Alessandria, Vol. I pp. 6–9, after deskewing.</p></figcaption>' +
+    plates([plate('ind1927_page_a', 'a', 'Page A: names (red), header band (blue).', 'Deskewed page A of the 1927 volume with the order-number and name columns outlined'),
+      plate('ind1927_page_b', 'b', 'Page B: industry totals.', 'Deskewed page B with the total industry columns outlined')],
+      [plate('ind1927_strip', 'c', 'The aligned strip published in the archive (top of the first page).', 'The published 1927 strip: order number, name, industry totals, commerce totals and grand totals side by side')]) + '</figure>' +
+    row('<h3>1929 Catasto Agrario · <em>Quadro I</em></h3><p><em>Tav. II</em> and <em>Tav. III</em> pages were found automatically: a 96 dpi preview of a central band of each page is tested for the table’s layout, and the page’s text layer is checked for its heading. Only the top of each page, from ' + strip[0] + ' to ' + strip[1] + ' of its height, holds <em>Quadro I</em> (“Dati generali”). That strip was rendered at ' + fmt(c.dpi) + ' dpi and read whole. Strips whose totals failed a check got a second pass with the rules whitened, since Vision tended to drop the bold totals of Box 3 and Box 4 when a rule ran beside them.</p>',
+      note('The strip also shows the template of the fascicolo, so the layout (Template A or B, see Chapter IV) is detected from the same OCR output.', 'Templates.')) +
+    '<figure class="mono-fig"><figcaption><span class="mono-figno">Figure V.3</span><h3>From page to strip, 1929</h3><p>Fascicolo of Ancona, p. 56: Staffolo (Template A).</p></figcaption>' +
+    plates([plate('agr1929_page', 'a', 'The strip window on the full page (red).', 'A Tav. III page of the 1929 Catasto with the top strip outlined in red')],
+      [plate('agr1929_strip', 'b', 'The strip as read in the first pass.', 'The Quadro I strip at the top of the page, with boxes 1 to 5'),
+       plate('agr1929_strip_clean', 'c', 'Second pass for suspect strips: rules whitened by the pipeline’s own function.', 'The same strip with ruling lines removed')]) +
+    '<p class="mono-source">Staffolo’s raw row reads 2,301 persons mainly in agriculture (Box 3) and 559 farms (Box 4), as printed in the strip.</p></figure>');
+}
+function enginesSection() {
+  var rows = CENSUS_KEYS.map(function (c) {
+    var s = pipeStream(c[0]);
+    var unit = { pop1921: 'Full table, overlapping bands, numeric bands', ind1927: 'Column tiles per page band; B and D re-cut once with the fixed rule pattern' + (num(s.second_pass) !== null ? ' <small>' + fmt(s.second_pass) + ' re-cut tiles</small>' : ''), agr1929: 'One strip per page; whitened copies of suspect strips' }[c[0]];
+    var second = { pop1921: 'Headers and municipality names cross-checked', ind1927: 'Fused with Vision row by row', agr1929: 'Page detection; votes in the corrections' }[c[0]];
+    return '<tr><th scope="row">' + c[1] + '</th><td class="r">' + fmt(s.dpi) + '</td><td class="r">' + (num(s.min_height) === null ? '—' : s.min_height) + '</td><td>' + unit + '</td><td>' + second + '</td></tr>';
+  }).join('');
+  return section('engines', 'Section 4', 'OCR Engines, Parsing & Checks',
+    row('<p>The main engine is Apple’s <strong>Vision</strong> text recognizer (<code>VNRecognizeTextRequest</code>), part of macOS, called on batches of images by a small Swift tool (<code>pipeline/vision_ocr.swift</code>). It ran with the <em>accurate</em> recognition level, the languages Italian and English, and <strong>language correction off</strong>, so that the engine would not “correct” numbers or place names towards dictionary words. For every text box it returns the string, a confidence and the box position, which the parser uses to place it in a row and column.</p>',
+      note('Vision’s models change with macOS releases. The same images may give slightly different text on another version; Section 6 records the one used.', 'Version.')) +
+    '<div class="mono-tablewrap"><table class="mono-table mono-pipe"><thead><tr><th scope="col">Census</th><th scope="col" class="r">Render dpi</th><th scope="col" class="r">Min. text height</th><th scope="col">Unit sent to Vision</th><th scope="col">Use of the PDF text layer</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    row('<p>The <strong>second reading</strong> is the text layer already in the PDFs. For 1927 the two are fused: when both engines agree on the industry and commerce figures, or when industry plus commerce matches the printed total up to a one-digit slip, that reading wins; a missing total is never filled in by adding the parts.</p>',
+      note('Minimum text height is a share of the image height. Boxes smaller than that are ignored, which drops specks and dot leaders.', 'Min. text height.')) +
+    row('<h3>Parsing</h3><p>Text is turned into integers by fixed rules: dot leaders removed, Italian thousand separators joined (<em>3. 440</em> → 3440), letters that stand for digits mapped (<em>l</em>, <em>I</em> and <em>|</em> → 1, <em>U</em> → 0), and a dash read as zero. Boxes are assigned to rows by their vertical position against the row grid of their own page.</p>') +
+    row('<h3>Checks</h3><p>Every row is tested against the arithmetic printed in the table. <strong>1921:</strong> males plus females equal the total, for the population over six and for literates, and municipal rows add up to the <em>circondario</em> subtotal. <strong>1927:</strong> industry plus commerce equals the total, for establishments and for workers. <strong>1929:</strong> the categories of Box 3 add up to their total; in Template A the 13 farm size classes add up to <em>In complesso N.</em>; municipal figures add up to the province’s <em>Tav. II</em>.</p>',
+      note('A row that passes is very likely read right, but a check cannot see a row attached to the wrong municipality, or two errors that cancel.', 'Limit.')) +
+    row('<h3>Roster matching</h3><p>Each row is matched to one municipality of the ISTAT roster for its census date by name similarity (RapidFuzz) within its province, helped by the printed order: order numbers in 1927, and alphabetical position where the OCR name is truncated or blank. Short names are allowed to match the roster name they begin, as in <em>Aiello</em> → <em>Aiello del Friuli</em>.</p>'));
+}
+function correctionsSection() {
+  var C = PIPE.corrections || {}, list = C.rows || [];
+  var extracted = num((M.streams_summary || {}).agr1929 && M.streams_summary.agr1929.extracted_n);
+  var passed = num((M.streams_summary || {}).agr1929 && M.streams_summary.agr1929.box4_math_ok_n);
+  var visual = list.filter(function (r) { return r.census === '1929' && /visually/.test(r.what); })[0];
+  var table = list.length ? '<div class="mono-tablewrap"><table class="mono-table mono-pipe mono-fixes"><thead><tr><th scope="col">Census</th><th scope="col">By</th><th scope="col" class="r">Rows</th><th scope="col">What was changed</th><th scope="col">Kept only if</th></tr></thead><tbody>' +
+    list.map(function (r) {
+      return '<tr><th scope="row">' + esc(r.census) + '</th><td><span class="mono-by ' + (r.kind === 'ai' ? 'is-ai' : 'is-manual') + '">' + esc(r.kind === 'ai' ? r.agent : 'Override') + '</span>' + (r.kind === 'manual' ? '<small>' + esc(r.agent === 'Not recorded' ? 'reader not recorded' : r.agent) + '</small>' : '') +
+        '</td><td class="r">' + fmt(r.n) + '</td><td>' + r.what + '</td><td>' + esc(r.rule) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : missing('The correction log');
+  return section('corrections', 'Section 5', 'Corrections after OCR',
+    row('<p>Rows that failed a check were read again. Some re-reads are plain rules that the pipeline applies to every row. Others were entered as overrides from contact sheets, or made with two <strong>AI coding agents</strong>, OpenAI <em>Codex CLI</em> and Anthropic <em>Claude Code</em>, working from the source images and the PDF text layer. Every change made by an agent is logged in <code>data_raw/verified_codex_claude_patches.json</code> and listed below by method. A row can appear under more than one method.</p>',
+      note('The model versions behind the agent sessions were not recorded.', 'Not recorded.')) + table +
+    row('<h3>What this means for the 1929 series</h3><p>' + fmt(C.agr_rows_changed) + (extracted ? ' of ' + NF.format(extracted) + ' extracted 1929 rows (' + pct(100 * C.agr_rows_changed / extracted) + ')' : ' rows of the 1929 extraction') + ' were changed after OCR' +
+      (visual ? ', and in ' + fmt(visual.n) + ' of them a Box 3 figure was read from an image by an AI agent rather than by OCR' : '') + '. These are the rows where the first extraction was weakest, so they matter most for the agricultural series.</p>',
+      note('When a correction is kept, the merge step sets the row’s check flag to <code>True</code>. ' + fmt(C.agr_box4_flag_set) + (passed ? ' of the ' + NF.format(passed) : '') + ' rows that pass the Box 4 check quoted in Chapter IV, and ' + fmt(C.agr_box3_flag_set) + ' rows with <code>box3_math_ok = True</code>, got the flag this way.', 'Check flags.')) +
+    row('<h3>Independence from the validation benchmark</h3><p>The double-entry comparison in <a href="#/methodology/validation">Chapter IV</a> is only meaningful if no correction looked at the benchmark values. The correction scripts kept in the project choose rows from the internal checks alone: <code>codex_agr1929_healer.py</code> never reads the benchmark files, and the 1927 pilot reads the benchmark file only for a list of municipality names, to score spellings. The acceptance rules in the table use only figures read from the census pages, plus roster names for matching.</p>',
+      note('The agent sessions that produced the Claude recoveries and the Codex contact-sheet readings kept their working files in a temporary folder that no longer exists. How they chose their rows can now be checked only through the acceptance rules.', 'Limit.')));
+}
+function archiveSection() {
+  var A = PIPE.archive || {}, b = A.ind1927 || {}, c = A.agr1929 || {}, S = PIPE.software || {}, P = pdfStats();
+  var pk = S.packages || {};
+  var repro = [
+    ['OCR engine', esc(S.vision || '—')],
+    ['Machine', esc(S.machine || '—')],
+    ['Python', esc(S.python || '—') + (Object.keys(pk).length ? ' · ' + Object.keys(pk).map(function (k) { return esc(k) + ' ' + esc(pk[k]); }).join(' · ') : '')],
+    ['OCR outputs written', esc((S.ocr_days || []).filter(function (d, i, a) { return a.indexOf(d) === i; }).join(' – ') || '—')],
+    ['1921 scripts', '<code>stage1_pop1921_italy.py</code> → <code>parse_heal_pop1921_italy.py</code> → <code>fix_pop1921_residuals.py</code>; Piemonte pilot <code>extract_pop1921.py</code>'],
+    ['1927 scripts', '<code>run_ind1927_italy.py</code> → <code>fix_ind1927_bd.py</code> → <code>fuse_ind1927_dual_ocr.py</code>; Piemonte pilot <code>extract_ind1927.py</code>'],
+    ['1929 scripts', '<code>run_agr1929_italy.py</code> → <code>heal_agr1929_dropped_bold.py</code> → <code>codex_agr1929_healer.py</code>; Piemonte pilot <code>extract_agr1929.py</code>'],
+    ['All censuses', '<code>polish_all_streams_final.py</code> → <code>apply_codex_claude_patches.py</code> → <code>build_final_nationwide_datasets.py</code> → <code>build_share_app_assets.py</code> → <code>build_monograph_data.py</code>']
+  ];
+  return section('archive', 'Section 6', 'Published Archive & Reproducibility',
+    row('<p>The ' + (P.n ? NF.format(P.n) + ' ' : '') + 'PDFs behind “Preview Cropped Scan” are built from the same crops, but they are made for reading, and they differ by census.</p>') +
+    '<dl class="mono-templates">' +
+    '<div><dt>1921 · Tavola XX pages</dt><dd>The pages are copied out of the source files. Their images are byte-for-byte the original scans, and the original text layer is kept.</dd></div>' +
+    '<div><dt>1927 · aligned column strips</dt><dd>For each spread, the crops of pages A, B and D are set side by side under a ' + fmt(b.header_px) + '-pixel header band. Pages B and D are stretched row by row so that their rows line up with page A, the strip is narrowed to ' + (num(b.squeeze) !== null ? Math.round(b.squeeze * 100) + '%' : '—') + ' of its width, binarised at grey level ' + fmt(b.threshold) + ' and stored with CCITT Group 4 compression. This is a reading aid, not a facsimile: check a doubtful value against the original pages named in the strip’s caption.</dd></div>' +
+    '<div><dt>1929 · <em>Quadro I</em> strips</dt><dd>The top of each page, from ' + frac((c.strip || [])[0]) + ' to ' + frac((c.strip || [])[1]) + ' of its height, is rendered at ' + fmt(c.render_dpi) + ' dpi, scaled to ' + fmt(c.width_px) + ' pixels wide, binarised at grey level ' + fmt(c.threshold) + ' and stored with CCITT Group 4 compression. The window is slightly taller than the one used for OCR.</dd></div></dl>' +
+    row('', note('Group 4 compression is lossless for the black-and-white image it stores. The resampling and binarisation before it are not, so the 1927 and 1929 strips are not the original pixels.', 'Lossless?')) +
+    row('<h3>Reproducing the run</h3><p>The table lists what a second run needs. The scripts sit in the project’s <code>pipeline/</code> folder and are not part of this app. They are listed by census and in pipeline order, with the Piemonte and Valle d’Aosta pilot scripts last.</p>') +
+    '<div class="mono-tablewrap"><table class="mono-table mono-pipe mono-repro"><tbody>' + repro.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table></div>');
+}
+function pipelineHTML() {
+  return '<header class="mono-mast">' + row('<p class="mono-rubric">Chapter V · Technical Appendix</p><h1>OCR Pipeline: Scans, Crops &amp; Corrections</h1><p class="mono-lead">How the census pages were chosen, cropped, cleaned and read, what was corrected after OCR and by whom, and what a second run would need.</p>',
+    note('Chapter IV explains what the published numbers mean. This chapter explains how they were read off the page.', 'Scope.')) + '</header>' +
+    flowSection() + scansSection() + croppingSection() + enginesSection() + correctionsSection() + archiveSection() +
+    '<footer class="mono-next"><a href="#/methodology">← Back to IV · Methodology &amp; Codebook</a><a href="#/atlas">Open II · Municipal Atlas →</a></footer>';
 }
 
 /* ═════════════ chapter rendering ═════════════ */
@@ -554,12 +715,12 @@ function scrollToAnchor(anchor, smooth) {
 /* Called by the Atlas router; returns the object the global "⤓ Download" dialog expects. */
 window.renderMonographRoute = function (hash) {
   var r = routeInfo(hash), root = $('monoRoot');
-  var chapter = r.chapter === 'methodology' ? 'methodology' : 'overview';
+  var chapter = READING[r.chapter] ? r.chapter : 'overview';
   var fresh = rendered !== chapter;
   hideTip();
   if (fresh) {
     tips = [];
-    root.innerHTML = chapter === 'overview' ? overviewHTML() : methodologyHTML();
+    root.innerHTML = chapter === 'overview' ? overviewHTML() : chapter === 'pipeline' ? pipelineHTML() : methodologyHTML();
     rendered = chapter;
   }
   var samePage = lastChapter === chapter, first = !hasRendered;
@@ -570,7 +731,7 @@ window.renderMonographRoute = function (hash) {
   } else if (!first) window.scrollTo(0, 0);
   if (!first && !samePage && root.focus) root.focus({ preventScroll: true });
   lastChapter = chapter;
-  var title = chapter === 'overview' ? 'Overview' : 'Methodology & Codebook';
+  var title = READING[chapter];
   return { scope: { type: 'italy', y: 1950 }, label: 'Harmonized 01/01/1950', title: title, exporter: null };
 };
 
@@ -578,7 +739,7 @@ window.renderMonographRoute = function (hash) {
 var drawerOpen = false, pref = '', current = { chapter: '' };
 try { pref = window.sessionStorage.getItem('mono-rail') || ''; } catch (e) { /* storage may be unavailable on file:// */ }
 function isDocked() {
-  var reading = current.chapter === 'overview' || current.chapter === 'methodology';
+  var reading = !!READING[current.chapter];
   return window.innerWidth >= (reading ? 1040 : 1440);
 }
 function isOpen() { return isDocked() ? pref !== 'closed' : drawerOpen; }
@@ -635,7 +796,7 @@ function setActiveSub(anchor) {
 var spyFrame = 0;
 function spy() {
   spyFrame = 0;
-  if (current.chapter !== 'overview' && current.chapter !== 'methodology') return;
+  if (!READING[current.chapter]) return;
   var ch = CHAPTERS.filter(function (c) { return c.id === current.chapter; })[0], active = '';
   ch.subs.forEach(function (s) { var el = $('mono-a-' + s[2]); if (el && el.getBoundingClientRect().top < window.innerHeight * .3) active = s[2]; });
   setActiveSub(active);
@@ -651,7 +812,7 @@ function syncShell() {
   var rail = $('monoRail');
   if (rail) rail.innerHTML = railHTML(current);
   document.body.setAttribute('data-chapter', current.chapter);
-  if (current.chapter !== 'overview' && current.chapter !== 'methodology') lastChapter = '';
+  if (!READING[current.chapter]) lastChapter = '';
   hideTip();
   applyRail();
 }
@@ -741,7 +902,7 @@ function init() {
 
 /* exposed for headless checks; unused by the page itself */
 window.MONOGRAPH_DEBUG = {
-  routeInfo: routeInfo, overviewHTML: overviewHTML, methodologyHTML: methodologyHTML, situasRows: situasRows, coverageRows: coverageRows,
+  routeInfo: routeInfo, overviewHTML: overviewHTML, methodologyHTML: methodologyHTML, pipelineHTML: pipelineHTML, situasRows: situasRows, coverageRows: coverageRows,
   regionalRows: regionalRows, validationRows: validationRows, codebookRows: codebookRows, railHTML: railHTML, latinaCode: latinaCode, missingFascicoli: missingFascicoli
 };
 

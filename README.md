@@ -7,6 +7,17 @@ Zero-backend **Observable-style Editorial Data Monograph** presenting the harmon
 - **II · Municipal Atlas** (`#/atlas`, `#/y/<1921|1927|1929>`, `#/comune/<code>`) — Step-by-step `Italy → Region → Province → Municipality` explorer with bi-directional boundary-year switching and side-by-side cropped scan viewer.
 - **III · Cross-walk Vectors** (`#/crosswalk`) — Panoramic 4-column Provincial Sankey (Macro) and Municipal Lineage Vectors (Micro) with `.svg` and `.csv` export.
 - **IV · Methodology & Codebook** (`#/methodology`) — Sub-page OCR architecture, mathematical harmonization equations, double-entry validation scores, and searchable 32-column variable dictionary.
+- **V · OCR Pipeline** (`#/pipeline`) — The eleven pipeline stages, source scans as received, page selection, cropping and rule whitening (with before/after figures for each census), the Apple Vision OCR engine and its parameters, every correction made after OCR (including those made with AI coding agents), the published archive, and what a second run needs.
+
+## Rebuilding the Chapter V content
+Chapter V reads its figures from `img/pipeline/` and its numbers from the `pipeline` block of `data/monograph_data.js`. From the project root:
+```bash
+.venv/bin/python -B pipeline/build_pipeline_figures.py
+```
+```bash
+.venv/bin/python -B pipeline/build_monograph_data.py
+```
+The second script checks every quoted parameter (render dpi, Vision settings, crop windows, archive thresholds) against the pipeline scripts and stops if one has changed.
 
 ## 1. Open Offline Locally
 - Double-click `index.html` directly in Finder (`file://` works out of the box, including CSV downloads via the embedded gzipped bundle), **or**

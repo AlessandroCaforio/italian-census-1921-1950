@@ -1846,8 +1846,8 @@ function redirect(href, note) {
 }
 function render() {
   var cw = String(location.hash || '').indexOf('#/crosswalk') === 0;
-  /* monograph chapters I and IV (monograph.js) */
-  var h = String(location.hash || ''), mono = !!window.renderMonographRoute && (h === '' || h === '#' || h === '#/' || h.indexOf('#/overview') === 0 || h.indexOf('#/methodology') === 0);
+  /* monograph chapters I, IV and V (monograph.js) */
+  var h = String(location.hash || ''), mono = !!window.renderMonographRoute && (h === '' || h === '#' || h === '#/' || h.indexOf('#/overview') === 0 || h.indexOf('#/methodology') === 0 || h.indexOf('#/pipeline') === 0);
   if ($('monoRoot')) $('monoRoot').hidden = !mono;
   $('crosswalkRoot').hidden = !cw; $('main').hidden = cw || mono; $('btnCrosswalk').classList.toggle('btn-primary', cw);
   if (mono) {
